@@ -138,6 +138,16 @@ steps = es.domains.next_steps("acme.com")
 print(steps.policy.value, len(steps.unaligned_sources))
 ```
 
+## Lookalike domains
+
+`candidates()` lists the lookalike domains found for one of your brand's own domains, highest risk first. It needs lookalike monitoring on your account. While `status` is `"scanning"`, an empty list means the first check has not finished. Free:
+
+```python
+found = es.lookalike.candidates("acme.com")
+for c in found.candidates:
+    print(c.domain, c.risk_band, c.state)
+```
+
 ## Impersonation
 
 Score whether a sender poses as one of the people or organisations you protect. Send the header fields only, no subject or body. This call costs credits:

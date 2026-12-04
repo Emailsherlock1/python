@@ -576,3 +576,66 @@ def test_enum_typo_in_a_request_model_still_raises():
     req = VerifySingleRequest(email="jane@acme.com")
     with pytest.raises(ValidationError):
         req.mode = "enchanced"
+
+
+# --- EM-5292: lookalike.candidates -----------------------------------------
+
+CANDIDATE = {
+    "domain": "hostsherlok.com", "display_domain": None, "risk_score": 72, "risk_band": "high",
+    "state": "mail_capable", "threat": True, "summary": "Has a live mail server (MX active).",
+    "signals": ["MX active", "new registration"], "forwards_to_brand": False,
+}
+CANDIDATES = {
+    "domain": "hostsherlock.com", "brand": "HostSherlock", "status": "active",
+    "watched_count": 412, "evidence_unlocked": False,
+    "evidence_note": "The finding page with the evidence for each lookalike needs Monitor Premium on this domain. The list itself is free.",
+    "dashboard_url": "https://hostsherlock.com/admin/my/lookalike?brandId=42",
+    "count": 1, "candidates": [CANDIDATE],
+}
+
+
+def test_lookalike_candidates(monkeypatch):
+    seen = record(monkeypatch, 200, CANDIDATES)
+    resp = Emailsherlock("k").lookalike.candidates("hostsherlock.com")
+    assert seen[0]["method"] == "GET"
+    assert seen[0]["url"] == BASE + "/v1/lookalike/hostsherlock.com/candidates"
+    assert seen[0]["body"] is None
+    assert resp.status == "active"
+    assert resp.count == 1
+    assert resp.candidates[0].domain == "hostsherlok.com"
+    assert resp.candidates[0].risk_band == "high"
+    assert resp.candidates[0].forwards_to_brand is False
+
+
+def test_lookalike_candidates_unknown_enum_values_read_as_unknown(monkeypatch):
+    record(monkeypatch, 200, dict(
+        CANDIDATES,
+        status="paused",
+        candidates=[dict(CANDIDATE, state="sinkholed", risk_band="severe")],
+    ))
+    resp = Emailsherlock("k").lookalike.candidates("hostsherlock.com")
+    assert resp.status == "unknown_default_open_api"
+    assert resp.candidates[0].state == "unknown_default_open_api"
+    assert resp.candidates[0].risk_band == "unknown_default_open_api"
+    assert resp.candidates[0].domain == "hostsherlok.com"
+
+
+def test_lookalike_candidates_sends_client_id(monkeypatch):
+    seen = record(monkeypatch, 200, CANDIDATES)
+    Emailsherlock("k").with_client_id(42).lookalike.candidates("hostsherlock.com")
+    assert seen[0]["headers"]["X-Client-Id"] == "42"
+
+
+@pytest.mark.parametrize("status, code, exc_class", [
+    (401, "unauthorized", emailsherlock.AuthenticationError),
+    (403, "forbidden", emailsherlock.ForbiddenError),
+    (404, "not_found", emailsherlock.ValidationError),
+    (500, "internal_error", emailsherlock.EmailsherlockError),
+])
+def test_lookalike_candidates_error_statuses(monkeypatch, status, code, exc_class):
+    record(monkeypatch, status, {"error": {"code": code, "message": "x"}})
+    with pytest.raises(exc_class) as exc:
+        Emailsherlock("k").lookalike.candidates("hostsherlock.com")
+    assert type(exc.value) is exc_class
+    assert exc.value.status == status
+    assert exc.value.code == code

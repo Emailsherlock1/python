@@ -41,7 +41,7 @@ class VerifyJobResponse(BaseModel):
     progress: VerifyJobResponseProgress
     created_at: StrictStr = Field(description="When the job was submitted (ISO 8601).", json_schema_extra={"examples": ["2026-06-10T14:32:00+00:00"]})
     expires_at: StrictStr = Field(description="When the results are purged (ISO 8601, 7 days after submit).", json_schema_extra={"examples": ["2026-06-17T14:32:00+00:00"]})
-    results: Optional[List[Dict[str, Any]]] = Field(default=None, description="One entry per submitted address, in order. Present only when status is completed. Entries are verify results, or per-item errors ({email, error}) for addresses that could not be processed.")
+    results: Optional[List[Dict[str, Any]]] = Field(default=None, description="One entry per submitted address, in order. Present only when status is completed. Entries are verify results, or per-item errors ({email, error}) for addresses that could not be processed. error is invalid_email (not a valid address, never charged), verify_unavailable (the address could not be verified, credits charged for it are refunded) or account_suspended (the account was suspended while the job ran, so the address was never checked and credits charged for it are refunded).")
     __properties: ClassVar[List[str]] = ["id", "status", "total", "progress", "created_at", "expires_at", "results"]
 
     @field_validator('status')

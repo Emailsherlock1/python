@@ -24,6 +24,7 @@ __all__ = [
     "DomainSetupApi",
     "GuardApi",
     "ImpersonationApi",
+    "LookalikeMonitoringApi",
     "VerifyApi",
     "ApiResponse",
     "ApiClient",
@@ -70,7 +71,9 @@ __all__ = [
     "ListDmarcReports200Response",
     "ListDmarcSources200Response",
     "ListDomainChanges200Response",
+    "ListLookalikeCandidates200Response",
     "ListTlsRptReports200Response",
+    "LookalikeCandidateResource",
     "NextStepsResource",
     "NextStepsResourceFindingsInner",
     "NextStepsResourceLadder",
@@ -100,6 +103,7 @@ from emailsherlock._generated.api.domain_reports_api import DomainReportsApi as 
 from emailsherlock._generated.api.domain_setup_api import DomainSetupApi as DomainSetupApi
 from emailsherlock._generated.api.guard_api import GuardApi as GuardApi
 from emailsherlock._generated.api.impersonation_api import ImpersonationApi as ImpersonationApi
+from emailsherlock._generated.api.lookalike_monitoring_api import LookalikeMonitoringApi as LookalikeMonitoringApi
 from emailsherlock._generated.api.verify_api import VerifyApi as VerifyApi
 
 # import ApiClient
@@ -150,7 +154,9 @@ from emailsherlock._generated.models.list_checks200_response import ListChecks20
 from emailsherlock._generated.models.list_dmarc_reports200_response import ListDmarcReports200Response as ListDmarcReports200Response
 from emailsherlock._generated.models.list_dmarc_sources200_response import ListDmarcSources200Response as ListDmarcSources200Response
 from emailsherlock._generated.models.list_domain_changes200_response import ListDomainChanges200Response as ListDomainChanges200Response
+from emailsherlock._generated.models.list_lookalike_candidates200_response import ListLookalikeCandidates200Response as ListLookalikeCandidates200Response
 from emailsherlock._generated.models.list_tls_rpt_reports200_response import ListTlsRptReports200Response as ListTlsRptReports200Response
+from emailsherlock._generated.models.lookalike_candidate_resource import LookalikeCandidateResource as LookalikeCandidateResource
 from emailsherlock._generated.models.next_steps_resource import NextStepsResource as NextStepsResource
 from emailsherlock._generated.models.next_steps_resource_findings_inner import NextStepsResourceFindingsInner as NextStepsResourceFindingsInner
 from emailsherlock._generated.models.next_steps_resource_ladder import NextStepsResourceLadder as NextStepsResourceLadder

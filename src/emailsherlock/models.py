@@ -28,7 +28,9 @@ from emailsherlock._generated.models.list_checks200_response import ListChecks20
 from emailsherlock._generated.models.list_dmarc_reports200_response import ListDmarcReports200Response
 from emailsherlock._generated.models.list_dmarc_sources200_response import ListDmarcSources200Response
 from emailsherlock._generated.models.list_domain_changes200_response import ListDomainChanges200Response
+from emailsherlock._generated.models.list_lookalike_candidates200_response import ListLookalikeCandidates200Response
 from emailsherlock._generated.models.list_tls_rpt_reports200_response import ListTlsRptReports200Response
+from emailsherlock._generated.models.lookalike_candidate_resource import LookalikeCandidateResource
 from emailsherlock._generated.models.next_steps_resource import NextStepsResource
 from emailsherlock._generated.models.tls_rpt_report_resource import TlsRptReportResource
 from emailsherlock._generated.models.verify_decision_response import VerifyDecisionResponse
@@ -86,7 +88,9 @@ __all__ = [
     "ListDmarcReports200Response",
     "ListDmarcSources200Response",
     "ListDomainChanges200Response",
+    "ListLookalikeCandidates200Response",
     "ListTlsRptReports200Response",
+    "LookalikeCandidateResource",
     "NextStepsResource",
     "TlsRptReportResource",
 ]

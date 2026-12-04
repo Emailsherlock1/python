@@ -6,6 +6,7 @@ emailsherlock/_generated/api/domain_reports_api.py
 emailsherlock/_generated/api/domain_setup_api.py
 emailsherlock/_generated/api/guard_api.py
 emailsherlock/_generated/api/impersonation_api.py
+emailsherlock/_generated/api/lookalike_monitoring_api.py
 emailsherlock/_generated/api/verify_api.py
 emailsherlock/_generated/api_client.py
 emailsherlock/_generated/api_response.py
@@ -48,7 +49,9 @@ emailsherlock/_generated/models/list_checks200_response.py
 emailsherlock/_generated/models/list_dmarc_reports200_response.py
 emailsherlock/_generated/models/list_dmarc_sources200_response.py
 emailsherlock/_generated/models/list_domain_changes200_response.py
+emailsherlock/_generated/models/list_lookalike_candidates200_response.py
 emailsherlock/_generated/models/list_tls_rpt_reports200_response.py
+emailsherlock/_generated/models/lookalike_candidate_resource.py
 emailsherlock/_generated/models/next_steps_resource.py
 emailsherlock/_generated/models/next_steps_resource_findings_inner.py
 emailsherlock/_generated/models/next_steps_resource_ladder.py
