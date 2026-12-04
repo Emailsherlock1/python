@@ -5,7 +5,7 @@ named error classes, ``probe_credits_remaining`` / ``validations_remaining`` /
 ``rate_limit`` accessors, env-var
 key fallback, and the resources ``client.verify``, ``client.guard``,
 ``client.deliverability``, ``client.dmarc``, ``client.tls_rpt``,
-``client.domains`` and ``client.impersonation``, plus ``client.credits()``.
+``client.domains``, ``client.lookalike`` and ``client.impersonation``, plus ``client.credits()``.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from ._generated.api.domain_reports_api import DomainReportsApi
 from ._generated.api.domain_setup_api import DomainSetupApi
 from ._generated.api.guard_api import GuardApi
 from ._generated.api.impersonation_api import ImpersonationApi
+from ._generated.api.lookalike_monitoring_api import LookalikeMonitoringApi
 from ._generated.api.verify_api import VerifyApi
 from ._generated.api_client import ApiClient
 from ._generated.configuration import Configuration
@@ -48,6 +49,7 @@ from .models import (
     ListDmarcReports200Response,
     ListDmarcSources200Response,
     ListDomainChanges200Response,
+    ListLookalikeCandidates200Response,
     ListTlsRptReports200Response,
     NextStepsResource,
     VerifyJobResponse,
@@ -344,6 +346,25 @@ class _DomainsResource:
         )
 
 
+class _LookalikeResource:
+    """Lookalike monitoring, reached as ``client.lookalike``. Free."""
+
+    def __init__(self, client: "Emailsherlock") -> None:
+        self._client = client
+        self._api = LookalikeMonitoringApi(client._api_client)
+
+    def candidates(self, domain: str) -> ListLookalikeCandidates200Response:
+        """The lookalike domains found for one of your brand's own domains.
+
+        Highest risk first, as the lookalike dashboard lists them. Needs
+        lookalike monitoring on your account. An empty list while ``status``
+        is ``scanning`` means the first check has not finished yet.
+        """
+        return self._client._call(
+            lambda t: self._api.list_lookalike_candidates_with_http_info(domain, _request_timeout=t)
+        )
+
+
 class _ImpersonationResource:
     """Impersonation scoring, reached as ``client.impersonation``. Costs credits."""
 
@@ -447,6 +468,7 @@ class Emailsherlock:
         self.dmarc = _DmarcResource(self)
         self.tls_rpt = _TlsRptResource(self)
         self.domains = _DomainsResource(self)
+        self.lookalike = _LookalikeResource(self)
         self.impersonation = _ImpersonationResource(self)
 
     @property

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+
+- `es.lookalike.candidates(domain)`: the lookalike domains found for one of your brand's own domains, highest risk first, as the lookalike dashboard lists them. Free. Needs lookalike monitoring on your account. An enum value newer than this SDK version reads as `"unknown_default_open_api"` on `state`, `risk_band` and `status`.
+
+### Changed
+
+- The raw client is regenerated from the current OpenAPI spec. Besides the new endpoint, the description of `VerifyJobResponse.results` now names the per-item `error` values.
+
 ## 0.5.0
 
 ### Added
