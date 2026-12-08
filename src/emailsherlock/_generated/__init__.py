@@ -22,6 +22,7 @@ __all__ = [
     "DeliverabilityApi",
     "DomainReportsApi",
     "DomainSetupApi",
+    "DomainsApi",
     "GuardApi",
     "ImpersonationApi",
     "LookalikeMonitoringApi",
@@ -81,6 +82,9 @@ __all__ = [
     "NextStepsResourcePolicy",
     "NextStepsResourceUnalignedSourcesInner",
     "NextStepsResourceUnalignedSourcesInnerDkimRecordsInner",
+    "ParkedDomainResource",
+    "ParkedDomainResourceForgeable",
+    "ParkedDomainResourceSignalsInner",
     "SetCheckWebhookRequest",
     "TlsRptReportResource",
     "TlsRptReportResourcePoliciesInner",
@@ -101,6 +105,7 @@ from emailsherlock._generated.api.account_api import AccountApi as AccountApi
 from emailsherlock._generated.api.deliverability_api import DeliverabilityApi as DeliverabilityApi
 from emailsherlock._generated.api.domain_reports_api import DomainReportsApi as DomainReportsApi
 from emailsherlock._generated.api.domain_setup_api import DomainSetupApi as DomainSetupApi
+from emailsherlock._generated.api.domains_api import DomainsApi as DomainsApi
 from emailsherlock._generated.api.guard_api import GuardApi as GuardApi
 from emailsherlock._generated.api.impersonation_api import ImpersonationApi as ImpersonationApi
 from emailsherlock._generated.api.lookalike_monitoring_api import LookalikeMonitoringApi as LookalikeMonitoringApi
@@ -164,6 +169,9 @@ from emailsherlock._generated.models.next_steps_resource_ladder_steps_inner impo
 from emailsherlock._generated.models.next_steps_resource_policy import NextStepsResourcePolicy as NextStepsResourcePolicy
 from emailsherlock._generated.models.next_steps_resource_unaligned_sources_inner import NextStepsResourceUnalignedSourcesInner as NextStepsResourceUnalignedSourcesInner
 from emailsherlock._generated.models.next_steps_resource_unaligned_sources_inner_dkim_records_inner import NextStepsResourceUnalignedSourcesInnerDkimRecordsInner as NextStepsResourceUnalignedSourcesInnerDkimRecordsInner
+from emailsherlock._generated.models.parked_domain_resource import ParkedDomainResource as ParkedDomainResource
+from emailsherlock._generated.models.parked_domain_resource_forgeable import ParkedDomainResourceForgeable as ParkedDomainResourceForgeable
+from emailsherlock._generated.models.parked_domain_resource_signals_inner import ParkedDomainResourceSignalsInner as ParkedDomainResourceSignalsInner
 from emailsherlock._generated.models.set_check_webhook_request import SetCheckWebhookRequest as SetCheckWebhookRequest
 from emailsherlock._generated.models.tls_rpt_report_resource import TlsRptReportResource as TlsRptReportResource
 from emailsherlock._generated.models.tls_rpt_report_resource_policies_inner import TlsRptReportResourcePoliciesInner as TlsRptReportResourcePoliciesInner
