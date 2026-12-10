@@ -639,3 +639,65 @@ def test_lookalike_candidates_error_statuses(monkeypatch, status, code, exc_clas
     assert type(exc.value) is exc_class
     assert exc.value.status == status
     assert exc.value.code == code
+
+
+# --- EM-5477: domains.parking ----------------------------------------------
+
+PARKING = {
+    "domain": "example-parked.com", "status": "known", "parked": True, "resolves": True,
+    "network": "Bodis", "signals": [{"type": "asn", "value": "AS395082"}],
+    "forgeable": {"spf_only_fail_all": False, "null_mx": None, "dmarc_enforced": False},
+    "checked_at": "2026-12-07T21:39:49+00:00",
+}
+
+
+def test_domains_parking(monkeypatch):
+    seen = record(monkeypatch, 200, PARKING, {"X-Probe-Credits-Remaining": "12", "X-Validations-Remaining": "88"})
+    es = Emailsherlock("k")
+    resp = es.domains.parking("example-parked.com")
+    assert seen[0]["method"] == "GET"
+    assert seen[0]["url"] == BASE + "/v1/domains/example-parked.com/parking"
+    assert seen[0]["body"] is None
+    assert resp.status == "known"
+    assert resp.parked is True
+    assert resp.network == "Bodis"
+    assert resp.signals[0].type == "asn"
+    assert resp.signals[0].value == "AS395082"
+    assert resp.forgeable.spf_only_fail_all is False
+    assert resp.forgeable.null_mx is None
+    assert es.probe_credits_remaining == 12
+    assert es.validations_remaining == 88
+
+
+def test_domains_parking_pending(monkeypatch):
+    record(monkeypatch, 200, {
+        "domain": "new-domain.com", "status": "pending", "parked": None, "resolves": None,
+        "network": None, "signals": [], "forgeable": None, "checked_at": None,
+    })
+    resp = Emailsherlock("k").domains.parking("new-domain.com")
+    assert resp.status == "pending"
+    assert resp.parked is None
+    assert resp.forgeable is None
+    assert resp.signals == []
+
+
+def test_domains_parking_unknown_signal_type_reads_as_unknown(monkeypatch):
+    record(monkeypatch, 200, dict(PARKING, signals=[{"type": "whois", "value": "Sedo"}]))
+    resp = Emailsherlock("k").domains.parking("example-parked.com")
+    assert resp.signals[0].type == "unknown_default_open_api"
+    assert resp.signals[0].value == "Sedo"
+
+
+@pytest.mark.parametrize("status, code, exc_class", [
+    (402, "verify_allowance_exhausted", emailsherlock.InsufficientCreditsError),
+    (403, "forbidden", emailsherlock.ForbiddenError),
+    (422, "invalid_request", emailsherlock.ValidationError),
+    (429, "rate_limit_exceeded", emailsherlock.RateLimitError),
+])
+def test_domains_parking_error_statuses(monkeypatch, status, code, exc_class):
+    record(monkeypatch, status, {"error": {"code": code, "message": "x"}}, {"Retry-After": "3600"})
+    with pytest.raises(exc_class) as exc:
+        Emailsherlock("k").domains.parking("example-parked.com")
+    assert type(exc.value) is exc_class
+    assert exc.value.status == status
+    assert exc.value.code == code

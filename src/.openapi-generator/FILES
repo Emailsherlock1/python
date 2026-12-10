@@ -4,6 +4,7 @@ emailsherlock/_generated/api/account_api.py
 emailsherlock/_generated/api/deliverability_api.py
 emailsherlock/_generated/api/domain_reports_api.py
 emailsherlock/_generated/api/domain_setup_api.py
+emailsherlock/_generated/api/domains_api.py
 emailsherlock/_generated/api/guard_api.py
 emailsherlock/_generated/api/impersonation_api.py
 emailsherlock/_generated/api/lookalike_monitoring_api.py
@@ -59,6 +60,9 @@ emailsherlock/_generated/models/next_steps_resource_ladder_steps_inner.py
 emailsherlock/_generated/models/next_steps_resource_policy.py
 emailsherlock/_generated/models/next_steps_resource_unaligned_sources_inner.py
 emailsherlock/_generated/models/next_steps_resource_unaligned_sources_inner_dkim_records_inner.py
+emailsherlock/_generated/models/parked_domain_resource.py
+emailsherlock/_generated/models/parked_domain_resource_forgeable.py
+emailsherlock/_generated/models/parked_domain_resource_signals_inner.py
 emailsherlock/_generated/models/set_check_webhook_request.py
 emailsherlock/_generated/models/tls_rpt_report_resource.py
 emailsherlock/_generated/models/tls_rpt_report_resource_policies_inner.py

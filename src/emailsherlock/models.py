@@ -32,6 +32,9 @@ from emailsherlock._generated.models.list_lookalike_candidates200_response impor
 from emailsherlock._generated.models.list_tls_rpt_reports200_response import ListTlsRptReports200Response
 from emailsherlock._generated.models.lookalike_candidate_resource import LookalikeCandidateResource
 from emailsherlock._generated.models.next_steps_resource import NextStepsResource
+from emailsherlock._generated.models.parked_domain_resource import ParkedDomainResource
+from emailsherlock._generated.models.parked_domain_resource_forgeable import ParkedDomainResourceForgeable
+from emailsherlock._generated.models.parked_domain_resource_signals_inner import ParkedDomainResourceSignalsInner
 from emailsherlock._generated.models.tls_rpt_report_resource import TlsRptReportResource
 from emailsherlock._generated.models.verify_decision_response import VerifyDecisionResponse
 from emailsherlock._generated.models.verify_domain_response import VerifyDomainResponse
@@ -92,5 +95,8 @@ __all__ = [
     "ListTlsRptReports200Response",
     "LookalikeCandidateResource",
     "NextStepsResource",
+    "ParkedDomainResource",
+    "ParkedDomainResourceForgeable",
+    "ParkedDomainResourceSignalsInner",
     "TlsRptReportResource",
 ]

@@ -19,6 +19,7 @@ from ._generated.api.account_api import AccountApi
 from ._generated.api.deliverability_api import DeliverabilityApi
 from ._generated.api.domain_reports_api import DomainReportsApi
 from ._generated.api.domain_setup_api import DomainSetupApi
+from ._generated.api.domains_api import DomainsApi
 from ._generated.api.guard_api import GuardApi
 from ._generated.api.impersonation_api import ImpersonationApi
 from ._generated.api.lookalike_monitoring_api import LookalikeMonitoringApi
@@ -52,6 +53,7 @@ from .models import (
     ListLookalikeCandidates200Response,
     ListTlsRptReports200Response,
     NextStepsResource,
+    ParkedDomainResource,
     VerifyJobResponse,
     VerifyResultResponse,
 )
@@ -315,11 +317,16 @@ class _TlsRptResource:
 
 
 class _DomainsResource:
-    """Watched-domain methods, reached as ``client.domains``. Free."""
+    """Domain methods, reached as ``client.domains``.
+
+    ``changes`` and ``next_steps`` read a domain you watch and are free;
+    ``parking`` reads any domain and is charged like a standard verify.
+    """
 
     def __init__(self, client: "Emailsherlock") -> None:
         self._client = client
         self._api = DomainReportsApi(client._api_client)
+        self._domains_api = DomainsApi(client._api_client)
 
     def changes(
         self,
@@ -343,6 +350,18 @@ class _DomainsResource:
         """
         return self._client._call(
             lambda t: self._api.get_domain_next_steps_with_http_info(domain, _request_timeout=t)
+        )
+
+    def parking(self, domain: str) -> ParkedDomainResource:
+        """Whether a domain is parked, on which network, on what evidence.
+
+        Also whether its DNS records stop others sending mail in its name. Works
+        for any domain and is charged like a standard verify. A domain we have
+        not crawled yet answers with ``status`` ``pending``, every other field
+        ``None`` or empty, and is not charged.
+        """
+        return self._client._call(
+            lambda t: self._domains_api.get_domain_parking_with_http_info(domain, _request_timeout=t)
         )
 
 

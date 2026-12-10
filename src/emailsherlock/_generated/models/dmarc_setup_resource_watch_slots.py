@@ -32,7 +32,7 @@ _ENUM_UNKNOWN_DEFAULT = "enum_unknown_default"
 
 class DmarcSetupResourceWatchSlots(BaseModel):
     """
-    How many domains your account watches, and how many your plan allows (null: no limit).
+    How many domains count against the limit that applies to your account, and that limit (null: no limit).
     """ # noqa: E501
     used: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [1]})
     max: Optional[StrictInt] = Field(default=None, json_schema_extra={"examples": [3]})

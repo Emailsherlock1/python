@@ -138,6 +138,21 @@ steps = es.domains.next_steps("acme.com")
 print(steps.policy.value, len(steps.unaligned_sources))
 ```
 
+## Parked domains
+
+`parking()` tells whether any domain is parked, on which parking network, on what evidence, and whether its DNS records stop others sending mail in its name. It works for any domain, not only the ones you watch, and is charged like one standard verify: free within your monthly verify allowance (unlimited on a paid plan), then credits. While we have not crawled the domain yet, `status` is `"pending"`, every other field is `None` or empty, and the call is not charged; for a domain new to us the crawl is queued, so ask again in a few minutes.
+
+```python
+res = es.domains.parking("example-parked.com")
+print(res.status, res.parked, res.network)
+for s in res.signals:
+    print(s.type, s.value)          # e.g. asn AS395082
+if res.forgeable:
+    print(res.forgeable.null_mx, res.forgeable.dmarc_enforced)
+```
+
+With no allowance and no credits left it raises `InsufficientCreditsError` (402), with a sandbox key `ForbiddenError`, for a path that holds no domain name `ValidationError` (422), and once your account queued its daily number of crawls for new domains `RateLimitError` (429).
+
 ## Lookalike domains
 
 `candidates()` lists the lookalike domains found for one of your brand's own domains, highest risk first. It needs lookalike monitoring on your account. While `status` is `"scanning"`, an empty list means the first check has not finished. Free:

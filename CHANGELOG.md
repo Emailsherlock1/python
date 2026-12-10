@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+### Added
+
+- `es.domains.parking(domain)`: whether a domain is parked, on which parking network, on what evidence, and whether its DNS records stop others sending mail in its name (`GET /v1/domains/{domain}/parking`). Works for any domain and is charged like one standard verify; a `pending` answer is not charged. A 402 raises `InsufficientCreditsError`, a 403 `ForbiddenError`, a 422 `ValidationError`, a 429 `RateLimitError`. An enum value newer than this SDK version reads as `"unknown_default_open_api"` on `status` and on a signal's `type`.
+- Models `ParkedDomainResource`, `ParkedDomainResourceForgeable` and `ParkedDomainResourceSignalsInner` are exported.
+
+### Changed
+
+- The raw client is regenerated from the current OpenAPI spec. Besides the new endpoint, the description of `DmarcSetupResourceWatchSlots` now says it counts the domains under the limit that applies to your account.
+
 ## 0.6.0
 
 ### Added
