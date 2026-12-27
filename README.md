@@ -275,6 +275,10 @@ except RateLimitError as err:
     print(f"retry after {err.retry_after}s")
 ```
 
+## API host
+
+The client calls `https://api.hostsherlock.com` since version 0.8.0. Earlier versions call `https://api.emailsherlock.com`, the API's previous host name. It keeps working until a date we announce separately, so update the SDK before then.
+
 ## License
 
 MIT. Full API reference: https://www.hostsherlock.com/api/docs

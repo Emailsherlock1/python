@@ -239,7 +239,7 @@ def record(monkeypatch, status, body, headers=None):
     return seen
 
 
-BASE = "https://api.emailsherlock.com"
+BASE = "https://api.hostsherlock.com"
 
 ADDRESS = {
     "id": 45, "label": "Newsletter", "address": "dc-3f9a@check.mail.emailsherlock.com",
@@ -701,3 +701,23 @@ def test_domains_parking_error_statuses(monkeypatch, status, code, exc_class):
     assert type(exc.value) is exc_class
     assert exc.value.status == status
     assert exc.value.code == code
+
+
+def test_guard_record_events_calls_the_default_host_and_accepts_an_empty_202(monkeypatch):
+    seen = record(monkeypatch, 202, None)
+    assert Emailsherlock("k").guard.record_events([{"verdict": "disposable"}]) is None
+    assert seen[0]["method"] == "POST"
+    assert seen[0]["url"] == "https://api.hostsherlock.com/v1/guard/events"
+
+
+def test_guard_record_events_accepts_the_counts_body(monkeypatch):
+    record(monkeypatch, 202, {"accepted": 1, "rejected": 0})
+    assert Emailsherlock("k").guard.record_events([{"verdict": "disposable"}]) is None
+
+
+def test_guard_record_events_still_raises_on_an_error(monkeypatch):
+    stub(monkeypatch, 401, {"error": {"code": "unauthorized", "message": "Invalid API key."}})
+    with pytest.raises(AuthenticationError) as exc:
+        Emailsherlock("k").guard.record_events([{"verdict": "disposable"}])
+    assert exc.value.status == 401
+    assert exc.value.code == "unauthorized"
