@@ -63,6 +63,7 @@ emailsherlock/_generated/models/next_steps_resource_unaligned_sources_inner_dkim
 emailsherlock/_generated/models/parked_domain_resource.py
 emailsherlock/_generated/models/parked_domain_resource_forgeable.py
 emailsherlock/_generated/models/parked_domain_resource_signals_inner.py
+emailsherlock/_generated/models/record_guard_events202_response.py
 emailsherlock/_generated/models/set_check_webhook_request.py
 emailsherlock/_generated/models/tls_rpt_report_resource.py
 emailsherlock/_generated/models/tls_rpt_report_resource_policies_inner.py

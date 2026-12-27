@@ -58,7 +58,7 @@ from .models import (
     VerifyResultResponse,
 )
 
-DEFAULT_BASE_URL = "https://api.emailsherlock.com"
+DEFAULT_BASE_URL = "https://api.hostsherlock.com"
 
 
 class _ResponseShapeError(Exception):
@@ -147,11 +147,23 @@ class _GuardResource:
 
     def record_events(self, events: List[Dict[str, Any]]) -> None:
         """Record a batch of Email-Guard decision events (free, no credits)."""
-        self._client._call(
-            lambda t: self._api.record_guard_events_with_http_info(
-                GuardEventsRequest(events=list(events)), _request_timeout=t
+        def send(timeout: float) -> Any:
+            # The 202 body (accepted and rejected counts) is not read, so an
+            # empty one cannot fail the call. Errors still raise ApiException.
+            params = self._api._record_guard_events_serialize(
+                guard_events_request=GuardEventsRequest(events=list(events)),
+                _request_auth=None,
+                _content_type=None,
+                _headers=None,
+                _host_index=0,
             )
-        )
+            response = self._client._api_client.call_api(*params, _request_timeout=timeout)
+            response.read()
+            return self._client._api_client.response_deserialize(
+                response, {"202": None, "4XX": "ApiError", "5XX": "ApiError"}
+            )
+
+        self._client._call(send)
         return None
 
 

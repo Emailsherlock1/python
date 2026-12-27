@@ -1,7 +1,7 @@
 """
     EmailSherlock API
 
-    Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is available on the Pro plan and up. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
+    Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is open to every account with a confirmed email address, on the free plan too. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The two DMARC setup calls need the header, because a provider account watches no domains itself, and return 400 client_id_required without it. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
 
     The version of the OpenAPI document: 1.0.0
     Generated by OpenAPI Generator (https://openapi-generator.tech)
@@ -59,9 +59,9 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> VerifyJobResponse:
-        """Read the status and results of a verification job.
+        """Read a verification job
 
-        results is present once the status is completed: one entry per submitted address, in submit order. Results are retained for 7 days after submit.
+        The status and results of a verification job. results is present once the status is completed: one entry per submitted address, in submit order. Results are retained for 7 days after submit.
 
         :param id: The job id from the submit response. (required)
         :type id: str
@@ -130,9 +130,9 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[VerifyJobResponse]:
-        """Read the status and results of a verification job.
+        """Read a verification job
 
-        results is present once the status is completed: one entry per submitted address, in submit order. Results are retained for 7 days after submit.
+        The status and results of a verification job. results is present once the status is completed: one entry per submitted address, in submit order. Results are retained for 7 days after submit.
 
         :param id: The job id from the submit response. (required)
         :type id: str
@@ -201,9 +201,9 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Read the status and results of a verification job.
+        """Read a verification job
 
-        results is present once the status is completed: one entry per submitted address, in submit order. Results are retained for 7 days after submit.
+        The status and results of a verification job. results is present once the status is completed: one entry per submitted address, in submit order. Results are retained for 7 days after submit.
 
         :param id: The job id from the submit response. (required)
         :type id: str
@@ -332,9 +332,9 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> VerifyJobResponse:
-        """Submit a list of addresses for asynchronous verification.
+        """Submit a verification job
 
-        Every address runs the full pipeline including the SMTP probe, so the results carry definitive inbox verdicts. Poll GET /v1/verify/jobs/{id} until the status is completed. Credits are charged per address at submit; addresses that cannot be processed are refunded automatically.
+        Submits a list of addresses for asynchronous verification. Every address runs the full pipeline including the SMTP probe inside the job. Poll GET /v1/verify/jobs/{id} until the status is completed. Any credits are charged at submit, and addresses that cannot be processed are refunded automatically.
 
         :param verify_job_request: (required)
         :type verify_job_request: VerifyJobRequest
@@ -406,9 +406,9 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[VerifyJobResponse]:
-        """Submit a list of addresses for asynchronous verification.
+        """Submit a verification job
 
-        Every address runs the full pipeline including the SMTP probe, so the results carry definitive inbox verdicts. Poll GET /v1/verify/jobs/{id} until the status is completed. Credits are charged per address at submit; addresses that cannot be processed are refunded automatically.
+        Submits a list of addresses for asynchronous verification. Every address runs the full pipeline including the SMTP probe inside the job. Poll GET /v1/verify/jobs/{id} until the status is completed. Any credits are charged at submit, and addresses that cannot be processed are refunded automatically.
 
         :param verify_job_request: (required)
         :type verify_job_request: VerifyJobRequest
@@ -480,9 +480,9 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Submit a list of addresses for asynchronous verification.
+        """Submit a verification job
 
-        Every address runs the full pipeline including the SMTP probe, so the results carry definitive inbox verdicts. Poll GET /v1/verify/jobs/{id} until the status is completed. Credits are charged per address at submit; addresses that cannot be processed are refunded automatically.
+        Submits a list of addresses for asynchronous verification. Every address runs the full pipeline including the SMTP probe inside the job. Poll GET /v1/verify/jobs/{id} until the status is completed. Any credits are charged at submit, and addresses that cannot be processed are refunded automatically.
 
         :param verify_job_request: (required)
         :type verify_job_request: VerifyJobRequest
@@ -627,7 +627,7 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> VerifyBatchResponse:
-        """Verify up to a batch of email addresses in one call.
+        """Verify a batch of addresses
 
         Each address is processed independently: one bad address yields a per-item error rather than failing the whole call.
 
@@ -701,7 +701,7 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[VerifyBatchResponse]:
-        """Verify up to a batch of email addresses in one call.
+        """Verify a batch of addresses
 
         Each address is processed independently: one bad address yields a per-item error rather than failing the whole call.
 
@@ -775,7 +775,7 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Verify up to a batch of email addresses in one call.
+        """Verify a batch of addresses
 
         Each address is processed independently: one bad address yields a per-item error rather than failing the whole call.
 
@@ -922,7 +922,7 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> VerifyResultResponse:
-        """Verify one email address.
+        """Verify one email address
 
 
         :param verify_single_request: (required)
@@ -996,7 +996,7 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[VerifyResultResponse]:
-        """Verify one email address.
+        """Verify one email address
 
 
         :param verify_single_request: (required)
@@ -1070,7 +1070,7 @@ class VerifyApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Verify one email address.
+        """Verify one email address
 
 
         :param verify_single_request: (required)

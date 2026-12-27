@@ -1,7 +1,7 @@
 """
     EmailSherlock API
 
-    Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is available on the Pro plan and up. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
+    Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is open to every account with a confirmed email address, on the free plan too. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The two DMARC setup calls need the header, because a provider account watches no domains itself, and return 400 client_id_required without it. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
 
     The version of the OpenAPI document: 1.0.0
     Generated by OpenAPI Generator (https://openapi-generator.tech)
@@ -60,8 +60,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> DeliverabilityWebhookResource:
-        """Remove the check.completed webhook for an address.
+        """Remove the check webhook
 
+        Removes the check.completed webhook for an address.
 
         :param id: (required)
         :type id: int
@@ -129,8 +130,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[DeliverabilityWebhookResource]:
-        """Remove the check.completed webhook for an address.
+        """Remove the check webhook
 
+        Removes the check.completed webhook for an address.
 
         :param id: (required)
         :type id: int
@@ -198,8 +200,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Remove the check.completed webhook for an address.
+        """Remove the check webhook
 
+        Removes the check.completed webhook for an address.
 
         :param id: (required)
         :type id: int
@@ -327,8 +330,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GetCheck200Response:
-        """One check with its full audit breakdown. Free: consumes no credits.
+        """Read one check
 
+        One check with its full audit breakdown.
 
         :param id: (required)
         :type id: int
@@ -396,8 +400,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GetCheck200Response]:
-        """One check with its full audit breakdown. Free: consumes no credits.
+        """Read one check
 
+        One check with its full audit breakdown.
 
         :param id: (required)
         :type id: int
@@ -465,8 +470,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """One check with its full audit breakdown. Free: consumes no credits.
+        """Read one check
 
+        One check with its full audit breakdown.
 
         :param id: (required)
         :type id: int
@@ -594,8 +600,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> DeliverabilityLatestVerdictResource:
-        """The pre-send gate: the latest cached verdict for an address (no live probe). Free: consumes no credits.
+        """Read the latest verdict
 
+        The latest cached verdict for an address, to read before you send. It runs no live probe.
 
         :param id: (required)
         :type id: int
@@ -663,8 +670,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[DeliverabilityLatestVerdictResource]:
-        """The pre-send gate: the latest cached verdict for an address (no live probe). Free: consumes no credits.
+        """Read the latest verdict
 
+        The latest cached verdict for an address, to read before you send. It runs no live probe.
 
         :param id: (required)
         :type id: int
@@ -732,8 +740,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """The pre-send gate: the latest cached verdict for an address (no live probe). Free: consumes no credits.
+        """Read the latest verdict
 
+        The latest cached verdict for an address, to read before you send. It runs no live probe.
 
         :param id: (required)
         :type id: int
@@ -860,8 +869,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ListCheckAddresses200Response:
-        """List your Deliverability check addresses, each with its latest verdict. Free: consumes no credits.
+        """List check addresses
 
+        Your Deliverability check addresses, each with its latest verdict.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -924,8 +934,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ListCheckAddresses200Response]:
-        """List your Deliverability check addresses, each with its latest verdict. Free: consumes no credits.
+        """List check addresses
 
+        Your Deliverability check addresses, each with its latest verdict.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -988,8 +999,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """List your Deliverability check addresses, each with its latest verdict. Free: consumes no credits.
+        """List check addresses
 
+        Your Deliverability check addresses, each with its latest verdict.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1112,8 +1124,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ListChecks200Response:
-        """The durable check log for one address, newest first. Free: consumes no credits.
+        """List an address's checks
 
+        The durable check log for one address, newest first.
 
         :param id: (required)
         :type id: int
@@ -1189,8 +1202,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ListChecks200Response]:
-        """The durable check log for one address, newest first. Free: consumes no credits.
+        """List an address's checks
 
+        The durable check log for one address, newest first.
 
         :param id: (required)
         :type id: int
@@ -1266,8 +1280,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """The durable check log for one address, newest first. Free: consumes no credits.
+        """List an address's checks
 
+        The durable check log for one address, newest first.
 
         :param id: (required)
         :type id: int
@@ -1412,8 +1427,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> DeliverabilityWebhookResource:
-        """Wire (or replace) the check.completed webhook for an address. Returns the signing secret once.
+        """Set the check webhook
 
+        Wires (or replaces) the check.completed webhook for an address. Returns the signing secret once.
 
         :param id: (required)
         :type id: int
@@ -1486,8 +1502,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[DeliverabilityWebhookResource]:
-        """Wire (or replace) the check.completed webhook for an address. Returns the signing secret once.
+        """Set the check webhook
 
+        Wires (or replaces) the check.completed webhook for an address. Returns the signing secret once.
 
         :param id: (required)
         :type id: int
@@ -1560,8 +1577,9 @@ class DeliverabilityApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Wire (or replace) the check.completed webhook for an address. Returns the signing secret once.
+        """Set the check webhook
 
+        Wires (or replaces) the check.completed webhook for an address. Returns the signing secret once.
 
         :param id: (required)
         :type id: int

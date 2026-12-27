@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+### Changed
+
+- The client calls the API at `https://api.hostsherlock.com` by default. Versions up to 0.7.0 call `https://api.emailsherlock.com`, the API's previous host name. It keeps working until a date we announce separately. Code that sets `base_url` to the old host keeps calling it until you change that.
+- The raw client is regenerated from the current OpenAPI spec. `GuardApi.record_guard_events()` now returns `RecordGuardEvents202Response` with the `accepted` and `rejected` counts of the batch; `es.guard.record_events()` still returns nothing and accepts a 202 with or without that body. The lookalike candidates response gains `registered_count`, `mail_capable_count` and `highest_risk_domain`. The verify `reason` list gains `mailbox_full`. The two DMARC setup calls decode a 400 (`client_id_required`, a provider key without `X-Client-Id`). Descriptions are reworded.
+
 ## 0.7.0
 
 ### Added

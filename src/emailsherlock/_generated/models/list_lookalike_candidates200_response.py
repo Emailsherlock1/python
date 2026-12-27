@@ -3,7 +3,7 @@
 """
     EmailSherlock API
 
-    Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is available on the Pro plan and up. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
+    Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is open to every account with a confirmed email address, on the free plan too. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The two DMARC setup calls need the header, because a provider account watches no domains itself, and return 400 client_id_required without it. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
 
     The version of the OpenAPI document: 1.0.0
     Generated by OpenAPI Generator (https://openapi-generator.tech)
@@ -35,16 +35,19 @@ class ListLookalikeCandidates200Response(BaseModel):
     """
     ListLookalikeCandidates200Response
     """ # noqa: E501
-    domain: Optional[StrictStr] = Field(default=None, description="The domain the lookalikes imitate, as your brand stores it.", json_schema_extra={"examples": ["hostsherlock.com"]})
-    brand: Optional[StrictStr] = Field(default=None, description="The name of the brand that watches the domain.", json_schema_extra={"examples": ["HostSherlock"]})
-    status: Optional[StrictStr] = Field(default=None, description="scanning while the first check of the domain's lookalikes is still running, all_clear once it has finished without a registered lookalike, active when the list holds one.", json_schema_extra={"examples": ["active"]})
+    domain: Optional[StrictStr] = Field(default=None, description="The domain the lookalikes imitate, as your brand stores it.", json_schema_extra={"examples": ["acme.com"]})
+    brand: Optional[StrictStr] = Field(default=None, description="The name of the brand that watches the domain.", json_schema_extra={"examples": ["Acme"]})
+    status: Optional[StrictStr] = Field(default=None, description="scanning while the first check of the domain's lookalikes is still running, all_clear once it has finished without a registered lookalike, active when there is one.", json_schema_extra={"examples": ["active"]})
     watched_count: Optional[StrictInt] = Field(default=None, description="How many lookalike names of the domain we check, registered or not.", json_schema_extra={"examples": [412]})
-    evidence_unlocked: Optional[StrictBool] = Field(default=None, description="True when the domain has Monitor Premium, which opens the finding page with the evidence for each lookalike on the dashboard.", json_schema_extra={"examples": [False]})
-    evidence_note: Optional[StrictStr] = Field(default=None, description="Why the evidence is locked. Null when evidence_unlocked is true.", json_schema_extra={"examples": ["The finding page with the evidence for each lookalike needs Monitor Premium on this domain. The list itself is free."]})
+    registered_count: Optional[StrictInt] = Field(default=None, description="How many of them are registered.", json_schema_extra={"examples": [13]})
+    mail_capable_count: Optional[StrictInt] = Field(default=None, description="How many of the registered ones have a live mail server, are on a blocklist or were named in a scam or DMARC report.", json_schema_extra={"examples": [6]})
+    highest_risk_domain: Optional[StrictStr] = Field(default=None, description="The registered lookalike with the highest risk score, in its ASCII form. Null when none has a score yet, or when all of them forward to one of your own domains.", json_schema_extra={"examples": ["acrne.com"]})
+    evidence_unlocked: Optional[StrictBool] = Field(default=None, description="True when the domain has Monitor Premium: candidates then lists every lookalike, and the dashboard opens the evidence for each.", json_schema_extra={"examples": [False]})
+    evidence_note: Optional[StrictStr] = Field(default=None, description="What this answer leaves out without Monitor Premium. Null when evidence_unlocked is true.", json_schema_extra={"examples": ["Without Monitor Premium on this domain, this answer holds three counts and the name of the lookalike with the highest risk score, and candidates is empty. Monitor Premium lists every lookalike with its state and risk score and opens the evidence on the dashboard."]})
     dashboard_url: Optional[StrictStr] = Field(default=None, description="The lookalike dashboard of the brand.", json_schema_extra={"examples": ["https://hostsherlock.com/admin/my/lookalike?brandId=42"]})
-    count: Optional[StrictInt] = Field(default=None, description="How many candidates the list holds.", json_schema_extra={"examples": [1]})
-    candidates: Optional[List[LookalikeCandidateResource]] = None
-    __properties: ClassVar[List[str]] = ["domain", "brand", "status", "watched_count", "evidence_unlocked", "evidence_note", "dashboard_url", "count", "candidates"]
+    count: Optional[StrictInt] = Field(default=None, description="How many candidates the list holds, 0 without Monitor Premium.", json_schema_extra={"examples": [0]})
+    candidates: Optional[List[LookalikeCandidateResource]] = Field(default=None, description="Every lookalike of the domain with Monitor Premium, empty without it.", json_schema_extra={"examples": [[]]})
+    __properties: ClassVar[List[str]] = ["domain", "brand", "status", "watched_count", "registered_count", "mail_capable_count", "highest_risk_domain", "evidence_unlocked", "evidence_note", "dashboard_url", "count", "candidates"]
 
     @field_validator('status')
     def status_validate_enum(cls, value, info: ValidationInfo):
@@ -107,6 +110,11 @@ class ListLookalikeCandidates200Response(BaseModel):
                 if _item_candidates:
                     _items.append(_item_candidates.to_dict())
             _dict['candidates'] = _items
+        # set to None if highest_risk_domain (nullable) is None
+        # and model_fields_set contains the field
+        if self.highest_risk_domain is None and "highest_risk_domain" in self.model_fields_set:
+            _dict['highest_risk_domain'] = None
+
         # set to None if evidence_note (nullable) is None
         # and model_fields_set contains the field
         if self.evidence_note is None and "evidence_note" in self.model_fields_set:
@@ -128,6 +136,9 @@ class ListLookalikeCandidates200Response(BaseModel):
             "brand": obj.get("brand"),
             "status": obj.get("status"),
             "watched_count": obj.get("watched_count"),
+            "registered_count": obj.get("registered_count"),
+            "mail_capable_count": obj.get("mail_capable_count"),
+            "highest_risk_domain": obj.get("highest_risk_domain"),
             "evidence_unlocked": obj.get("evidence_unlocked"),
             "evidence_note": obj.get("evidence_note"),
             "dashboard_url": obj.get("dashboard_url"),
